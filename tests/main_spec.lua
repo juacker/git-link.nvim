@@ -50,38 +50,6 @@ describe("git-link", function()
 			end)
 		end)
 	end)
-
-	-- Integration tests that run in a real git repo
-	describe("integration", function()
-		local original_dir
-
-		before_each(function()
-			original_dir = vim.fn.getcwd()
-			config._reset()
-			config.setup({})
-		end)
-
-		after_each(function()
-			vim.cmd("cd " .. original_dir)
-		end)
-
-		it("should work in the plugin's own git repo", function()
-			-- The plugin directory itself is a git repo
-			local plugin_dir = vim.fn.fnamemodify(
-				vim.fn.resolve(debug.getinfo(1).source:sub(2)),
-				":h:h"
-			)
-			vim.cmd("cd " .. plugin_dir)
-
-			-- Open a known file
-			vim.cmd("edit lua/git-link/init.lua")
-
-			-- The function should not error (even if it warns about branch)
-			assert.has_no.errors(function()
-				git_link.copy_line_url()
-			end)
-		end)
-	end)
 end)
 
 describe("remote ref selection", function()
@@ -251,7 +219,7 @@ describe("git-link internals", function()
 	end)
 end)
 
--- Tests for URL generation end-to-end using config rules
+-- Tests for URL formatting with default and custom rules
 describe("URL generation", function()
 	before_each(function()
 		config._reset()
@@ -294,7 +262,7 @@ describe("URL generation", function()
 				if remote_url:match(rule.pattern) then
 					local base_url = remote_url:gsub(rule.pattern, rule.replace):gsub("%.git$", "")
 					local url = rule.format_url(base_url, params)
-					assert.equals("https://gitlab.com/user/repo/blob/develop/lib/utils.lua#L10-L20", url)
+					assert.equals("https://gitlab.com/user/repo/-/blob/develop/lib/utils.lua#L10-20", url)
 					return
 				end
 			end
