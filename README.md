@@ -91,7 +91,9 @@ vim.keymap.set('x', '<leader>gP', function() require("git-link.main").open_perma
 
 `copy_line_url()` and `open_line_url()` use a branch name from `origin`. If your local branch has unpushed commits, the plugin chooses the closest branch on `origin` that shares history with `HEAD`, preferring the current branch's upstream, then `origin/HEAD`, then any other matching remote branch.
 
-`copy_permalink()` and `open_permalink()` use the full `HEAD` SHA. They only work when `HEAD` is present on `origin`; otherwise the plugin reports an error instead of creating a link to a commit the remote may not resolve.
+`copy_permalink()` and `open_permalink()` use the full `HEAD` SHA and check for it in the local remote-tracking refs for `origin`.
+
+Git commands run asynchronously in the buffer's repository. If the file is absent from the chosen revision, the plugin reports an error. If the buffer differs from that revision through the selected lines, the plugin still creates the link and warns that the line numbers may differ.
 
 ### Default URL Rules
 
@@ -101,7 +103,7 @@ The plugin comes with built-in support for the following Git remote URL formats:
 - Git SSH URLs (e.g., `git@github.com:user/repo`)
 - SSH protocol URLs (e.g., `ssh://git@github.com/user/repo`)
 
-These URLs are automatically converted to browser-friendly formats for GitHub, GitLab, and similar platforms.
+The built-in formatter supports GitHub, GitLab.com, and Bitbucket Cloud. Use a custom URL rule for a self-hosted instance that uses a different link format. Bitbucket Cloud links use the remote branch tip's SHA when the branch name contains a slash.
 
 ### Custom URL Rules
 
@@ -113,8 +115,9 @@ You can add custom URL rules to support different Git hosting platforms. Each ru
   - `params`: A table containing:
     - `branch`: Selected branch name, or the commit SHA for permalink calls
     - `ref`: Same value as `branch`
+    - `sha` is the commit SHA at the selected remote branch tip, or the `HEAD` SHA for a permalink
     - `permalink`: Boolean indicating whether the caller requested a permalink
-    - `file_path`: Path to the file
+    - `file_path` is the raw repository-relative path to the file
     - `start_line`: Starting line number
     - `end_line`: Ending line number (same as start_line for single line links)
 
